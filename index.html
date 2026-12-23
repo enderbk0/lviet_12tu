@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luyện viết 12 từ tiếng Anh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ff;color:#232952;font:17px/1.45 Arial,sans-serif}main{max-width:890px;margin:auto;padding:18px}header,section,label{border-radius:18px;background:white;padding:16px;box-shadow:0 3px 12px #30377309}header{background:linear-gradient(115deg,#343378,#6454cb);color:white;padding:24px}strong{color:#ffe097;letter-spacing:2px;font-size:14px}h1{font-size:clamp(25px,5vw,36px);margin:6px 0}section{margin:15px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-weight:bold}input{display:block;width:100%;padding:10px;border:1px solid #cdd2e7;border-radius:10px;margin-top:8px;font:18px Arial;color:#282953}input:focus{outline:3px solid #c8bcff}b{display:inline-block;color:#5848c2;background:#eeebff;border-radius:9px;padding:3px 8px;margin-right:9px}small{display:block;margin-top:5px;font-size:16px}.yes{color:#007358}.no{color:#b52c40}button{cursor:pointer;background:#5545bc;color:white;border:none;border-radius:12px;font:bold 17px Arial;padding:14px 20px;margin:6px}button:hover{background:#373078}footer,section{text-align:center}footer{padding:15px}progress{accent-color:#5545bc;width:55%;vertical-align:middle;margin-left:12px}canvas{width:100%;max-width:530px;display:block;margin:0 auto 12px;border-radius:15px}#save{background:#087869}@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:10px}progress{width:40%}}
+</style><main><header><strong>★ ENGLISH • 12 TỪ VỰNG</strong><h1>Nhìn nghĩa, viết từ</h1>Đọc nghĩa tiếng Việt và viết từ tiếng Anh tương ứng. Chú ý các từ số nhiều.</header>
+<form id="quiz" autocomplete="off"><div class="grid" style="margin-top:14px;grid-template-columns:2fr 1fr"><label>Họ và tên<input id="student" required pattern=".*\S.*" maxlength="60"></label><label>Lớp<input id="group" required pattern=".*\S.*" maxlength="15"></label></div>
+<section><span id="count"></span><progress max="12" value="0"></progress></section>
+<section hidden id="result"><canvas width="1000" height="640" id="card" role="img"></canvas><button type="button" id="save">Chụp & tải ảnh điểm</button><button type="button" id="share">Gửi ảnh điểm</button><div id="note" role="status">Chọn ứng dụng và người nhận để gửi ảnh cho cô.</div><button type="button" id="again">Làm lại</button></section>
+<div class="grid" id="items"></div><footer><button id="grade">Nộp bài & xem điểm</button></footer></form></main>
+<script>
+const $=s=>document.getElementById(s),words=['old','jams','friendly','cinemas','ancient','barefoot','past','traditions','shopping','crowded','pollution','public'], meanings=['Cũ (đồ vật), già (người)','Các vụ ùn tắc (traffic ___)','Thân thiện','Các rạp chiếu phim','Cổ đại, có từ thời xa xưa','Chân trần, không mang giày dép','Quá khứ','Những truyền thống','Việc mua sắm','Đông đúc','Sự ô nhiễm','Công cộng (tính từ)'];
+const fields=meanings.map((m,i)=>{
+let l=document.createElement('label');l.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+m+'<input required maxlength="40" pattern=".*\\S.*" placeholder="Viết từ tiếng Anh" spellcheck="false" autocorrect="off" autocapitalize="none"><small></small>';$('items').append(l);return l.querySelector('input')});
+function update(){let n=fields.filter(f=>f.value.trim()).length;$('count').textContent='Đã viết '+n+'/12 từ';document.querySelector('progress').value=n}
+update();$('quiz').oninput=update;
+let file;
+$('quiz').onsubmit=e=>{
+e.preventDefault();if($('grade').hidden)return;
+let n=0;fields.forEach((f,i)=>{let ok=f.value.trim().toLowerCase()===words[i];n+=Number(ok);let tag=f.nextElementSibling;tag.className=ok?'yes':'no';tag.textContent=ok?'✓ Chính xác!':'✗ Đáp án đúng là '+words[i]});
+document.querySelectorAll('input').forEach(f=>f.readOnly=true);
+let name=$('student').value.trim(),group=$('group').value.trim(),score=+(n*10/12).toFixed(1),praise=n===12?'Xuất sắc! Em viết đúng cả 12 từ!':n>=10?'Rất giỏi! Em sắp đạt điểm tuyệt đối rồi!':n>=7?'Khá lắm! Ôn thêm vài từ nữa nhé!':'Cảm ơn em đã cố gắng! Hãy thử lại nhé!';
+let c=$('card'),ctx=c.getContext('2d');ctx.fillStyle='#eeebff';ctx.fillRect(0,0,1000,640);ctx.textAlign='center';
+let lines=['★   KẾT QUẢ LUYỆN TỪ VỰNG   ★',name,'Lớp '+group,String(score).replace('.',',')+' / 10','Đúng '+n+' trên 12 từ',praise,new Date().toLocaleString('vi-VN')];
+lines.forEach((s,i)=>{ctx.fillStyle=['#5545bc','#232952','#232952','#5545bc','#087869','#232952','#555776'][i];ctx.font='bold '+[38,52,36,112,42,39,30][i]+'px Arial';ctx.fillText(s,500,[72,160,220,355,430,525,600][i],930)});
+c.setAttribute('aria-label',lines.join('. '));file=new File([Uint8Array.from(atob(c.toDataURL().split(',')[1]),x=>x.charCodeAt(0))],'Diem_'+group.replace(/[^a-z0-9]/gi,'')+'_'+name.replace(/[^\p{L}0-9]/gu,'_')+'.png',{type:'image/png'});
+$('grade').hidden=true;$('result').hidden=false;$('result').scrollIntoView();
+};
+function download(){let a=document.createElement('a');a.href=$('card').toDataURL();a.download=file.name;a.click();$('note').textContent='Mở mục Tải xuống và gửi ảnh điểm cho cô qua Zalo.'}
+$('save').onclick=download;$('share').onclick=async()=>{try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else download()}catch(e){if(e.name!=='AbortError')download()}};
+$('again').onclick=()=>{fields.forEach(f=>{f.value='';f.nextElementSibling.textContent=''});document.querySelectorAll('input').forEach(f=>f.readOnly=false);$('result').hidden=true;$('grade').hidden=false;$('note').textContent='Chọn ứng dụng và người nhận để gửi ảnh cho cô.';update();fields[0].focus();window.scrollTo(0,0)}
+</script></html>
